@@ -29,6 +29,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "vibe-coding",                       // used in the URL: /#vibe-coding
+    stuck: "A website is just structure, style and behaviour: three files talking to each other.",
+    notes: "Before this session I thought building a website meant learning to code first. Watching Claude Design hand a design to Claude Code, and GitHub and Vercel turn it into a live link, changed that: the real skill is describing clearly what you want. This site is my proof that it works.",
     topics: ["Building", "AI"],
     num: "Lab",                              // label shown on the tab; leave out to number automatically
     tabLabel: "Vibe Coding",                 // short name shown on the tab
@@ -138,6 +140,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "ai-marketing-team",
+    stuck: "A chain of small, specialised roles beats one clever assistant.",
+    notes: "I came in thinking of AI as one assistant to prompt well. Nick Goh showed it as a team: six roles, clean handoffs and a human approving before production starts. The creative scorer preferring the close-up of a hand on the clasp was my favourite moment.",
     topics: ["AI", "Strategy"],
     num: "04",
     order: 2,                                // same date as "The Brief": show after it
@@ -238,6 +242,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "media-buying",
+    stuck: "Organic reach is the slow game; paid media is the fast track.",
+    notes: "I used to see ads as a brand simply paying to be seen. What stayed with me is that the objective you pick in Ads Manager quietly decides who sees the ad and what success means, so one wrong choice can waste a whole budget.",
     topics: ["Paid media", "Meta"],
     sourceNote: "Pages listing project groups and presentation slots were removed to protect classmates’ privacy.",
     num: "03",
@@ -309,6 +315,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "media-brief",
+    stuck: "AI drafts; humans decide.",
+    notes: "The reverse brief was new to me. Pushing back on a client before spending anything feels risky, but it is the cheapest way to avoid the wrong campaign. The WWF case showed how much thinking sits behind three simple channels.",
     topics: ["Planning", "AI"],
     num: "04",
     tabLabel: "The Brief",
@@ -372,6 +380,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "audience-insights",
+    stuck: "Size the market with research tools, size the reachable audience with platform tools, and let the AI find the people inside it.",
+    notes: "Insight versus size finally clicked: one tells you who the audience is, the other how many you can reach. Synthetic audiences sound exciting, but the reminder to check the proof is the part I will keep.",
     topics: ["Planning", "LinkedIn"],
     num: "05",
     tabLabel: "Audience & LinkedIn",
@@ -447,6 +457,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "budget-allocation",
+    stuck: "Average ROI tells you what a channel did; marginal ROI tells you what the next dollar will do.",
+    notes: "The 60/20 law surprised me, because I had always assumed 80/20. It means light buyers matter more than I thought and reach is not a vanity metric. Building the budget simulator on this page is how I made marginal ROI stick.",
     topics: ["Measurement", "Planning"],
     num: "06",
     tabLabel: "Budget & Measurement",
@@ -524,6 +536,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "geo-china",
+    stuck: "In GEO, you are either mentioned or invisible.",
+    notes: "I already ask AI instead of searching, so GEO felt personal. China’s one job per platform was the other big shift: you don’t translate a Meta plan, you rebuild the journey across RED, Douyin and WeChat.",
     topics: ["GEO", "China"],
     sourceNote: "Converted from PowerPoint to PDF; hidden slides are not included.",
     num: "07",
@@ -602,6 +616,8 @@ window.SESSIONS = [
   /* ------------------------------------------------------------------ */
   {
     id: "luxury-china",
+    stuck: "Exclusivity is moving from scarcity of access to scarcity of intimacy.",
+    notes: "I liked that the answer to “is digital bad for luxury?” was not yes or no. Louis Vuitton, Chanel and LOEWE each protect rarity differently, and LOEWE letting fans design their own ticket in LINE is the idea I would borrow.",
     topics: ["Luxury", "China"],
     num: "08",
     tabLabel: "Luxury & China pt 2",
@@ -681,6 +697,8 @@ window.SESSIONS = [
     id: "short-id-no-spaces",
     num: "09",
     topics: ["Topic"],
+    stuck: "The one sentence you want to remember.",
+    notes: "Two or three sentences in your own words: what changed in how you think.",
     tabLabel: "Short Tab Name",
     date: "2026-11-20",
     title: "Full session title",

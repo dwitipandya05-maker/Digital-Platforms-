@@ -98,12 +98,12 @@
   }
 
   function reveal(root) {
-    const els = root.querySelectorAll("section, .scard, .side li, .reveal-me");
+    const els = root.querySelectorAll("section, .scard, .side li, .srow, .gloss div, .about-card, .check-row, .pn, .source-note, .reveal-me");
     if (REDUCE || !("IntersectionObserver" in window)) return;
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
     }), { threshold: 0.12 });
-    els.forEach((el, i) => { el.classList.add("reveal"); el.style.transitionDelay = (el.matches(".scard, .side li") ? (i % 6) * 70 : 0) + "ms"; io.observe(el); });
+    els.forEach((el, i) => { el.classList.add("reveal"); el.style.transitionDelay = (el.matches(".scard, .side li, .srow, .gloss div, .about-card, .check-row") ? (i % 6) * 80 : 0) + "ms"; io.observe(el); });
   }
 
   function tilt(el) {
@@ -115,6 +115,59 @@
       el.style.setProperty("--gx", (x + 0.5) * 100 + "%"); el.style.setProperty("--gy", (y + 0.5) * 100 + "%");
     });
     el.addEventListener("pointerleave", () => { el.style.transform = ""; });
+  }
+
+  // ---------- animation helpers ----------
+  // split a headline's plain words into spans that drift into focus one by one
+  function animateHeading(h) {
+    if (!h || REDUCE) return;
+    let i = 0;
+    const walk = (node) => {
+      [...node.childNodes].forEach((ch) => {
+        if (ch.nodeType === 3 && ch.textContent.trim()) {
+          const frag = document.createDocumentFragment();
+          ch.textContent.split(/(\s+)/).forEach((part) => {
+            if (!part) return;
+            if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+            const s = document.createElement("span"); s.className = "w"; s.style.setProperty("--i", i++); s.textContent = part; frag.appendChild(s);
+          });
+          ch.replaceWith(frag);
+        } else if (ch.nodeType === 1 && ch.classList.contains("pill-word")) {
+          ch.classList.add("w"); ch.style.setProperty("--i", i++);
+        } else if (ch.nodeType === 1 && ch.tagName !== "BR") {
+          walk(ch);
+        }
+      });
+    };
+    walk(h);
+  }
+  // numbers that count up when they come into view
+  function countUp(root) {
+    root.querySelectorAll("[data-count]").forEach((el) => {
+      const end = +el.dataset.count, suffix = el.dataset.suffix || "";
+      if (REDUCE || !("IntersectionObserver" in window)) { el.textContent = end + suffix; return; }
+      el.textContent = "0" + suffix;
+      const io = new IntersectionObserver((es) => {
+        if (!es.some((x) => x.isIntersecting)) return;
+        io.disconnect();
+        const t0 = performance.now(), dur = 1200;
+        const step = (t) => { const k = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - k, 3); el.textContent = Math.round(end * e) + suffix; if (k < 1) requestAnimationFrame(step); };
+        requestAnimationFrame(step);
+      }, { threshold: 0.4 });
+      io.observe(el);
+    });
+  }
+  // a soft light that follows the cursor over the dark panels
+  function spotlight(root) {
+    if (REDUCE || !matchMedia("(hover: hover)").matches) return;
+    root.querySelectorAll(".hero, .session-hero, .cta-band").forEach((el) => el.addEventListener("pointermove", (e) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty("--sx", e.clientX - r.left + "px"); el.style.setProperty("--sy", e.clientY - r.top + "px");
+    }));
+  }
+  function animate(root) {
+    root.querySelectorAll(".hero h1, .session-hero h1, .page-head h1").forEach(animateHeading);
+    countUp(root); spotlight(root); reveal(root);
   }
 
   // ---------- page context ----------
@@ -151,7 +204,12 @@
     topbar.innerHTML = `
       <a class="brand" href="${link.home()}" aria-label="${esc(SITE.course)} home">${STAR}<span>${esc(SITE.course)}</span></a>
       <nav class="nav" aria-label="Main">${NAV.map(([k, l]) => `<a href="${link[k]()}"${k === active ? ' aria-current="page"' : ""}>${l}</a>`).join("")}</nav>
-      ${target ? `<a class="btn small continue" href="${link.session(target)}">${resume ? "Continue" : "Latest session"} ${ARROW}</a>` : ""}`;
+      <div class="top-actions">
+        <a class="pass" href="${link.practice()}" title="10 points for every game you finish"><span>Pass</span><b>${points()} pts</b></a>
+        ${target ? `<a class="btn small continue" href="${link.session(target)}">${resume ? "Continue" : "Latest session"} ${ARROW}</a>` : ""}
+        <button class="menu-btn" aria-haspopup="dialog" aria-expanded="false">Menu</button>
+      </div>`;
+    topbar.querySelector(".menu-btn").addEventListener("click", openMenu);
     tabbar.innerHTML = NAV.map(([k, l]) => `<a href="${link[k]()}"${k === active ? ' aria-current="page"' : ""}>${NAV_ICONS[k]}<span>${l}</span></a>`).join("");
     footer.innerHTML = `
       <div class="foot-main">
@@ -162,6 +220,110 @@
         ${SITE.updated ? `<span>Last updated ${esc(fmtDate(SITE.updated))}</span>` : ""}
         <a href="${link.about()}">About this site and its sources</a>
       </div>`;
+  }
+
+  // points for the pass: 10 per finished game
+  function points() { return totalProgress().d * 10; }
+  function refreshPass() { const b = topbar.querySelector(".pass b"); if (b) b.textContent = `${points()} pts`; }
+
+  // full-screen menu ("floor plan") with every page and session
+  function openMenu() {
+    const btn = topbar.querySelector(".menu-btn");
+    const el = document.createElement("div");
+    el.className = "menu-overlay";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Site menu");
+    el.innerHTML = `
+      <div class="menu-inner">
+        <div class="menu-head"><span class="kicker">The floor plan</span><button class="menu-close" aria-label="Close menu">Close ×</button></div>
+        <div class="menu-grid">
+          <nav class="menu-main" aria-label="Pages">
+            ${NAV.map(([k, l]) => `<a href="${link[k]()}">${l}</a>`).join("")}
+          </nav>
+          <div class="menu-sessions">
+            ${SESSIONS.map((s) => { const p = progress(s); return `
+              <a class="menu-sess" href="${link.session(s)}">
+                <span class="ms-num">${esc(numOf(s))}</span>
+                <span class="ms-main"><b>${esc(s.title)}</b><small>${esc(fmtDate(s.date))}, ${esc(s.speakers.split(",")[0])}</small></span>
+                <span class="ms-prog">${p.d}/${p.n}</span>
+              </a>`; }).join("")}
+          </div>
+        </div>
+        <div class="menu-foot"><span>${esc(SITE.student || "")}</span><span>Pass: ${points()} points</span></div>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add("menu-open");
+    btn.setAttribute("aria-expanded", "true");
+    requestAnimationFrame(() => el.classList.add("in"));
+    const close = () => {
+      el.classList.remove("in");
+      document.body.classList.remove("menu-open");
+      btn.setAttribute("aria-expanded", "false");
+      setTimeout(() => el.remove(), REDUCE ? 0 : 400);
+      document.removeEventListener("keydown", onKey);
+      btn.focus();
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    el.querySelector(".menu-close").addEventListener("click", close);
+    el.addEventListener("click", (e) => { if (e.target === el) close(); });
+    document.addEventListener("keydown", onKey);
+    el.querySelector(".menu-close").focus();
+  }
+
+  // slide-by-slide deck viewer (pdf.js), falls back to the browser's PDF frame
+  function slideViewer(host, url, title) {
+    const fallback = () => { host.innerHTML = `<div class="slides-frame"><iframe src="${esc(url)}#view=FitH" title="Slides: ${esc(title)}" loading="lazy"></iframe></div>`; };
+    host.innerHTML = `
+      <div class="viewer">
+        <div class="viewer-bar"><span class="viewer-count">Loading slides…</span><span class="viewer-title">${esc(title)}</span></div>
+        <div class="viewer-stage" tabindex="0" aria-label="Slides: use the arrow keys or swipe">
+          <button class="viewer-arrow prev" aria-label="Previous slide">‹</button>
+          <canvas aria-hidden="true"></canvas>
+          <button class="viewer-arrow next" aria-label="Next slide">›</button>
+        </div>
+        <input class="viewer-range" type="range" min="1" value="1" aria-label="Go to slide">
+      </div>`;
+    let doc = null, n = 1, busy = false, queued = null;
+    const canvas = host.querySelector("canvas"), count = host.querySelector(".viewer-count"), range = host.querySelector(".viewer-range");
+    const draw = async (k) => {
+      if (!doc) return;
+      n = Math.max(1, Math.min(doc.numPages, k));
+      if (busy) { queued = n; return; }
+      busy = true;
+      try {
+        const page = await doc.getPage(n);
+        const w = host.querySelector(".viewer-stage").clientWidth;
+        const base = page.getViewport({ scale: 1 });
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const vp = page.getViewport({ scale: (w / base.width) * dpr });
+        canvas.width = vp.width; canvas.height = vp.height;
+        canvas.style.width = "100%"; canvas.style.height = "auto";
+        await page.render({ canvasContext: canvas.getContext("2d"), viewport: vp }).promise;
+        count.textContent = `Slide ${n} of ${doc.numPages}`;
+        range.value = n;
+      } finally {
+        busy = false;
+        if (queued !== null) { const q = queued; queued = null; draw(q); }
+      }
+    };
+    host.querySelector(".prev").addEventListener("click", () => draw(n - 1));
+    host.querySelector(".next").addEventListener("click", () => draw(n + 1));
+    range.addEventListener("input", () => draw(+range.value));
+    const stage = host.querySelector(".viewer-stage");
+    stage.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { draw(n + 1); e.preventDefault(); }
+      if (e.key === "ArrowLeft") { draw(n - 1); e.preventDefault(); }
+    });
+    let sx = null;
+    stage.addEventListener("pointerdown", (e) => { sx = e.clientX; });
+    stage.addEventListener("pointerup", (e) => { if (sx !== null && Math.abs(e.clientX - sx) > 50) draw(n + (e.clientX < sx ? 1 : -1)); sx = null; });
+    import("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.min.mjs").then(async (pdfjs) => {
+      pdfjs.GlobalWorkerOptions.workerSrc = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/4.4.168/pdf.worker.min.mjs";
+      doc = await pdfjs.getDocument(url).promise;
+      range.max = doc.numPages;
+      await draw(1);
+    }).catch(fallback);
   }
 
   // floating rail (copy link + back to top), desktop only
@@ -261,9 +423,9 @@
         </div>
 
         <section class="trust-strip" aria-label="About this site">
-          <div><b>${SESSIONS.length}</b><span>sessions, each on its own page</span></div>
-          <div><b>${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)}</b><span>games with explained answers</span></div>
-          <div><b>100%</b><span>of facts taken from the session decks</span></div>
+          <div><b data-count="${SESSIONS.length}">${SESSIONS.length}</b><span>sessions, each on its own page</span></div>
+          <div><b data-count="${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)}">${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)}</b><span>games with explained answers</span></div>
+          <div><b data-count="100" data-suffix="%">100%</b><span>of facts taken from the session decks</span></div>
           <div><b>0</b><span>trackers or accounts: progress stays on your device</span></div>
         </section>
 
@@ -366,6 +528,7 @@
       b.addEventListener("click", () => stagger.scrollBy({ left: +b.dataset.dir * 300, behavior: "smooth" }))
     );
     initRecall();
+    animate(app);
   }
 
   // ---------- SESSIONS INDEX ----------
@@ -407,6 +570,7 @@
       draw();
     }));
     draw();
+    animate(app);
   }
 
   // ---------- SESSION PAGE ----------
@@ -441,12 +605,29 @@
         </div>
 
         <nav class="subnav" aria-label="On this page">
+          ${s.notes ? `<a href="#notes">My notes</a>` : ""}
           ${ideas.length ? `<a href="#ideas">Key ideas</a>` : ""}
           ${gloss.length ? `<a href="#glossary">Glossary</a>` : ""}
           ${games.length ? `<a href="#play">Play</a>` : ""}
           ${slides ? `<a href="#slides">Slides</a>` : ""}
           <span class="subnav-prog" id="subprog">${ring(sp.d, sp.n, 22)}<span>${sp.d}/${sp.n}</span></span>
         </nav>
+
+        ${s.notes || s.stuck ? `
+        <section class="notes" id="notes">
+          <div class="speaker-card">
+            <div class="medal" aria-hidden="true"><span>${esc(s.speakers.split(",")[0].split(" ").map((w) => w[0]).join("").slice(0, 2))}</span></div>
+            <span class="label">the speaker</span>
+            <h3>${esc(s.speakers.split(",")[0])}</h3>
+            <p>${esc(s.speakers.includes("with guest") ? s.speakers.replace(/^.*with guest /, "Guest: ") + (s.org ? ", " + s.org : "") : (s.org || ""))}</p>
+          </div>
+          <div class="notes-body">
+            <span class="label">my notes</span>
+            <span class="words-tag">In ${esc((SITE.student || "").split(" ")[0])}’s words</span>
+            ${s.notes ? `<p class="notes-text">${esc(s.notes)}</p>` : ""}
+            ${s.stuck ? `<figure class="stuck"><figcaption>The idea that stuck</figcaption><blockquote>${esc(s.stuck)}</blockquote></figure>` : ""}
+          </div>
+        </section>` : ""}
 
         ${ideas.length ? `
         <section class="services" id="ideas">
@@ -505,7 +686,7 @@
           </div>
           ${window.PREVIEW_MODE
             ? `<div class="slides-frame preview-note"><div>${pill("Preview")}<p>The full deck (${esc(s.slides.split("/").pop())}) is embedded here on the live site.</p></div></div>`
-            : `<div class="slides-frame"><iframe src="${esc(slides)}#view=FitH" title="Slides: ${esc(s.title)}" loading="lazy"></iframe></div>`}
+            : `<div id="viewer-host"></div>`}
         </section>` : ""}
 
         <aside class="source-note">
@@ -519,6 +700,16 @@
             : `<a class="pn next" href="${link.practice()}"><span>Practice →</span><b>Revise across every session</b></a>`}
         </nav>
       </div>`;
+
+    // slide viewer, loaded when the reader gets near it
+    const vh = app.querySelector("#viewer-host");
+    if (vh) {
+      const start = () => slideViewer(vh, slides, s.title);
+      if ("IntersectionObserver" in window) {
+        const io = new IntersectionObserver((es) => { if (es.some((x) => x.isIntersecting)) { io.disconnect(); start(); } }, { rootMargin: "600px" });
+        io.observe(vh);
+      } else start();
+    }
 
     // key ideas carousel
     if (ideas.length) {
@@ -568,6 +759,7 @@
       const p = progress(s);
       app.querySelector("#sprog").innerHTML = progressChip(p);
       app.querySelector("#subprog").innerHTML = `${ring(p.d, p.n, 22)}<span>${p.d}/${p.n}</span>`;
+      refreshPass();
     };
     const play = (i) => {
       chips.forEach((c) => c.setAttribute("aria-pressed", String(+c.dataset.g === i)));
@@ -576,6 +768,7 @@
     chips.forEach((c) => c.addEventListener("click", () => play(+c.dataset.g)));
     refreshBest();
     play(0);
+    animate(app);
   }
 
   // ---------- PRACTICE ----------
@@ -608,6 +801,7 @@
         </section>
       </div>`;
     initRecall();
+    animate(app);
   }
 
   // ---------- ABOUT ----------
@@ -620,6 +814,25 @@
           <h1>A revision hub, made with ${pill("care", STAR)}</h1>
           <p class="lede">${esc(SITE.byline || "")}</p>
         </header>
+
+        <section class="member">
+          <div class="member-card">
+            <div class="mc-top"><span>${esc(SITE.school || "")}</span><span class="mc-chip" aria-hidden="true"></span></div>
+            <div class="mc-name">${esc(SITE.student || "")}</div>
+            <div class="mc-grid">
+              <div><small>Course</small><b>${esc(SITE.course || "")}</b></div>
+              <div><small>Term</small><b>${esc(SITE.term || "")}</b></div>
+              <div><small>Sessions</small><b>${SESSIONS.length}</b></div>
+              <div><small>Pass</small><b>${points()} pts</b></div>
+            </div>
+            <div class="mc-seal" aria-hidden="true">${esc((SITE.student || "").split(" ").map((w) => w[0]).join(""))}</div>
+          </div>
+          <div class="member-copy">
+            <span class="label">why I made this</span>
+            <h2>A study companion I actually wanted to use</h2>
+            <p class="lede">Our brief was to build a website with a page for every session, using AI tools. I turned each lecture deck into the few ideas worth remembering, my own notes, and games that make them stick, so revising feels less like rereading slides.</p>
+          </div>
+        </section>
 
         <section class="about-grid">
           <article class="about-card">
@@ -658,6 +871,7 @@
           </div>
         </section>
       </div>`;
+    animate(app);
   }
 
   // ---------- game engine ----------
@@ -948,8 +1162,45 @@
     }
   }
 
+  // ---------- intro invitation (home only, once per browser session) ----------
+  function intro() {
+    let seen = false;
+    try { seen = sessionStorage.getItem("dp:intro") === "1"; } catch (e) { /* ignore */ }
+    if (seen) return;
+    const el = document.createElement("div");
+    el.className = "intro";
+    el.setAttribute("role", "dialog");
+    el.setAttribute("aria-modal", "true");
+    el.setAttribute("aria-label", "Welcome");
+    const initials = (SITE.student || "").split(" ").map((w) => w[0]).join("");
+    el.innerHTML = `
+      <div class="invite">
+        <div class="seal" aria-hidden="true">${esc(initials)}</div>
+        <span class="kicker">${esc(SITE.school || "")}, ${esc(SITE.term || "")}</span>
+        <h1>The Digital<br>Platforms <em>Edit</em></h1>
+        <p>${SESSIONS.length} sessions, ${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)} games and every deck, curated by ${esc(SITE.student || "")}.</p>
+        <button class="btn enter">Enter the edit ${ARROW}</button>
+        <button class="skip-intro">Skip intro</button>
+      </div>`;
+    document.body.appendChild(el);
+    document.body.classList.add("intro-open");
+    const close = () => {
+      try { sessionStorage.setItem("dp:intro", "1"); } catch (e) { /* ignore */ }
+      el.classList.add("out");
+      document.body.classList.remove("intro-open");
+      setTimeout(() => el.remove(), REDUCE ? 0 : 950);
+      document.removeEventListener("keydown", onKey);
+    };
+    const onKey = (e) => { if (e.key === "Escape") close(); };
+    el.querySelector(".enter").addEventListener("click", close);
+    el.querySelector(".skip-intro").addEventListener("click", close);
+    document.addEventListener("keydown", onKey);
+    el.querySelector(".enter").focus();
+  }
+
   // ---------- boot ----------
   chrome();
+  if (PAGE === "home") intro();
   if (PAGE === "home") {
     // old links like /#geo-china go to the session's own page
     const legacy = SESSIONS.find((s) => s.id === location.hash.slice(1).split("/")[0]);
