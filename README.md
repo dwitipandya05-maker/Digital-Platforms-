@@ -1,18 +1,23 @@
 # Digital Platforms — Guest Speaker Series
 
-A website with one tab per guest-speaker session. Each tab has the key ideas, three short games (quiz, match, put-in-order) and the original slides.
+Dwiti Pandya’s revision hub for ESSEC’s Digital Platforms course. Every session has its own page with key ideas, a glossary, games (quiz, match, sort, order, flashcards and a budget simulator) and the original slides.
 
 Plain HTML/CSS/JS: no build step, no framework. It works on GitHub + Vercel and also opens straight from your computer (double-click `index.html`).
 
 ```
 course-site/
-├── index.html              page shell (you rarely touch this)
-├── css/styles.css          the look: colours, fonts, spacing
-├── js/app.js               tabs, pages and the game engine
-├── data/sessions.js        ← THE ONLY FILE YOU EDIT EACH WEEK
-├── slides/                 ← the speakers' PDFs go here
-├── WEEKLY_UPDATE_PROMPT.md prompt to paste into Claude Code
-└── vercel.json             small hosting settings
+├── index.html              Home
+├── sessions/index.html     All sessions (filter by topic)
+├── sessions/<id>.html      One page per session
+├── sessions/_template.html Copy this for a new session
+├── practice/index.html     Quick recall + checklist of every game
+├── about/index.html        Author, sources, privacy, how it's built
+├── css/styles.css          The look: colours, fonts, spacing
+├── js/app.js               Builds every page and the game engine
+├── data/sessions.js        ← THE ONLY CONTENT FILE YOU EDIT
+├── slides/                 ← the session decks (PDF)
+├── tools/make_pages.py     Optional: rewrites all HTML pages from the data
+└── vercel.json             Clean URLs, e.g. /sessions/geo-china
 ```
 
 ---
@@ -71,15 +76,12 @@ From now on, every push to GitHub updates the live site automatically.
 4. Wait about a minute and refresh your Vercel link. The new tab is there.
 
 ### Manual: no Claude Code
-1. **Add the PDF**: on your GitHub repo, open the `slides` folder → **Add file → Upload files** → drop the PDF → **Commit changes**.
-2. **Add the session**: open `data/sessions.js` on GitHub → click the ✏️ pencil icon.
-   - Scroll to the bottom and find the `TEMPLATE` block.
-   - Copy everything from `,{` down to the matching `}`.
-   - Paste it **just above** the line `/* ====================== TEMPLATE`, after the last session's closing `}`.
-   - Fill in the fields. `slides:` must match the PDF file name exactly.
-3. Click **Commit changes**. Vercel redeploys on its own.
+1. **Add the PDF** to `slides/` (remove any personal data first, keep it under ~10 MB).
+2. **Add the session** in `data/sessions.js`: copy the TEMPLATE block at the bottom, paste it after the last session and fill it in. Update `SITE.updated`.
+3. **Add its page**: copy `sessions/_template.html` to `sessions/<id>.html` and replace `PUT-THE-SESSION-ID-HERE` and the title. (Or run `python3 tools/make_pages.py`, which writes every page for you.)
+4. **Commit and push.** Home, Sessions and Practice list the new session automatically.
 
-### Checklist if the new tab doesn't appear
+### Checklist if the new session doesn't appear
 - Open the live site, right-click → **Inspect** → **Console**. A red error usually means a missing comma or quote in `sessions.js`.
 - Every session needs a comma between it and the next one: `},` then `{`.
 - Use straight quotes `"` around values. If your text contains a `"`, write `\"` or use curly quotes “ ”.
