@@ -218,7 +218,7 @@
       </div>
       <div class="foot-meta">
         ${SITE.updated ? `<span>Last updated ${esc(fmtDate(SITE.updated))}</span>` : ""}
-        <a href="${link.about()}">About this site and its sources</a>
+        <a href="${link.about()}">About this site</a>
       </div>`;
   }
 
@@ -425,7 +425,7 @@
         <section class="trust-strip" aria-label="About this site">
           <div><b data-count="${SESSIONS.length}">${SESSIONS.length}</b><span>sessions, each on its own page</span></div>
           <div><b data-count="${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)}">${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)}</b><span>games with explained answers</span></div>
-          <div><b data-count="100" data-suffix="%">100%</b><span>of facts taken from the session decks</span></div>
+          <div><b data-count="${SESSIONS.reduce((a, s) => a + (s.takeaways || []).length, 0)}">${SESSIONS.reduce((a, s) => a + (s.takeaways || []).length, 0)}</b><span>key ideas worth remembering</span></div>
           <div><b>0</b><span>trackers or accounts: progress stays on your device</span></div>
         </section>
 
@@ -433,7 +433,7 @@
           <span class="label">sessions<sup>[01]</sup></span>
           <div class="center-head">
             <h2>Don’t just ${pill("listen", I.play)} to the speakers</h2>
-            <p class="lede">Every session of the semester turned into a page you can revise in five minutes: the key ideas, a few games and the original slides.</p>
+            <p class="lede">Every session of the semester turned into a page you can revise in five minutes: the key ideas, my notes and a few games.</p>
             <a class="btn ghost" href="${link.sessions()}">Browse all sessions ${ARROW}</a>
           </div>
           <div class="orbit">
@@ -488,7 +488,7 @@
             </div>
             <ul class="side right">
               <li><b>Quick quiz</b><span>An explanation for every answer</span></li>
-              <li><b>Original slides</b><span>The full deck, to scroll or download</span></li>
+              <li><b>My notes</b><span>What stayed with me, in my own words</span></li>
               <li><b>Progress</b><span>Every finished game fills your ring</span></li>
               <li><b>Flashcards</b><span>Flip through every term</span></li>
             </ul>
@@ -540,7 +540,7 @@
         <header class="page-head">
           <span class="label">sessions<sup>[${SESSIONS.length}]</sup></span>
           <h1>Every session, ${pill("newest", I.down)} first</h1>
-          <p class="lede">Each session has its own page with the key ideas, a glossary, games and the original slides. Filter by topic to revise one theme across the semester.</p>
+          <p class="lede">Each session has its own page with my notes, the key ideas, a glossary and games. Filter by topic to revise one theme across the semester.</p>
           <div class="chips filter" role="group" aria-label="Filter by topic">
             ${["All", ...topics].map((t) => `<button class="chip" data-t="${esc(t)}" aria-pressed="${t === "All"}">${esc(t)}</button>`).join("")}
           </div>
@@ -689,10 +689,6 @@
             : `<div id="viewer-host"></div>`}
         </section>` : ""}
 
-        <aside class="source-note">
-          ${I.bulb}
-          <p><b>Source.</b> Every fact on this page comes from the ${esc(fmtDate(s.date))} session deck, credited to ${esc(s.speakers)}${s.org ? ` (${esc(s.org)})` : ""}. ${esc(s.sourceNote || "")}</p>
-        </aside>
 
         <nav class="prevnext" aria-label="More sessions">
           ${prev ? `<a class="pn prev" href="${link.session(prev)}"><span>← ${esc(sessLabel(prev))}</span><b>${esc(prev.title)}</b></a>` : `<span></span>`}
@@ -839,15 +835,6 @@
             <h3>Who made it</h3>
             <p><b>${esc(SITE.student || "")}</b>, student at ${esc(SITE.school || "")}, for the ${esc(SITE.course || "")} course (${esc(SITE.term || "")}) taught by ${esc(SITE.instructor || "")}.</p>
             <p>The brief: build a website with a page for every session of the semester, each with an interactive way to consolidate what was learned.</p>
-          </article>
-          <article class="about-card">
-            <h3>Where the content comes from</h3>
-            <p>Every key idea, number and quiz answer is taken from the official session decks shared on the course Moodle, and each session page links to its deck so you can check.</p>
-            <p>Guest sessions are credited to their speakers: ${speakers.map((s) => `${esc(s.speakers.replace(/^.*with guest /, ""))} (${esc(s.org)})`).join(", ")}.</p>
-          </article>
-          <article class="about-card">
-            <h3>What was removed</h3>
-            <p>Pages listing classmates’ names and presentation slots were removed from the Session 3 deck before publishing. Decks were compressed so they load quickly on phones. The Session 7 PowerPoint was converted to PDF, and hidden slides are not included.</p>
           </article>
           <article class="about-card">
             <h3>Privacy</h3>
@@ -1178,7 +1165,7 @@
         <div class="seal" aria-hidden="true">${esc(initials)}</div>
         <span class="kicker">${esc(SITE.school || "")}, ${esc(SITE.term || "")}</span>
         <h1>The Digital<br>Platforms <em>Edit</em></h1>
-        <p>${SESSIONS.length} sessions, ${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)} games and every deck, curated by ${esc(SITE.student || "")}.</p>
+        <p>${SESSIONS.length} sessions, ${SESSIONS.reduce((a, s) => a + allGames(s).length, 0)} games, curated by ${esc(SITE.student || "")}.</p>
         <button class="btn enter">Enter the edit ${ARROW}</button>
         <button class="skip-intro">Skip intro</button>
       </div>`;

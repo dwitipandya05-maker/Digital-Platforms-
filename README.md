@@ -1,6 +1,6 @@
 # Digital Platforms — Guest Speaker Series
 
-Dwiti Pandya’s revision hub for ESSEC’s Digital Platforms course. Every session has its own page with key ideas, a glossary, games (quiz, match, sort, order, flashcards and a budget simulator) and the original slides.
+Dwiti Pandya’s revision hub for ESSEC’s Digital Platforms course. Every session has its own page with my notes, key ideas, a glossary and games (quiz, match, sort, order, flashcards and a budget simulator). Course slides are not published.
 
 Plain HTML/CSS/JS: no build step, no framework. It works on GitHub + Vercel and also opens straight from your computer (double-click `index.html`).
 
@@ -15,7 +15,7 @@ course-site/
 ├── css/styles.css          The look: colours, fonts, spacing
 ├── js/app.js               Builds every page and the game engine
 ├── data/sessions.js        ← THE ONLY CONTENT FILE YOU EDIT
-├── slides/                 ← the session decks (PDF)
+├── slides/                 ← decks for your own use only: never uploaded (.gitignore)
 ├── tools/make_pages.py     Optional: rewrites all HTML pages from the data
 └── vercel.json             Clean URLs, e.g. /sessions/geo-china
 ```
@@ -76,7 +76,7 @@ From now on, every push to GitHub updates the live site automatically.
 4. Wait about a minute and refresh your Vercel link. The new tab is there.
 
 ### Manual: no Claude Code
-1. **Add the PDF** to `slides/` (remove any personal data first, keep it under ~10 MB).
+1. **Keep the PDF** in `slides/` on your computer if you want Claude Code to read it. That folder is never uploaded or published.
 2. **Add the session** in `data/sessions.js`: copy the TEMPLATE block at the bottom, paste it after the last session and fill it in. Update `SITE.updated`.
 3. **Add its page**: copy `sessions/_template.html` to `sessions/<id>.html` and replace `PUT-THE-SESSION-ID-HERE` and the title. (Or run `python3 tools/make_pages.py`, which writes every page for you.)
 4. **Commit and push.** Home, Sessions and Practice list the new session automatically.

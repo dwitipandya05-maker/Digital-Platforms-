@@ -2,8 +2,8 @@
    SESSIONS DATA — this is the ONLY file you edit each week.
    ---------------------------------------------------------------------
    To add a new session:
-   1. Put the deck in /slides (name it like 2026-12-11-topic.pdf, no
-      spaces). Remove any personal data first.
+   1. Keep the deck in /slides on your computer only: that folder is
+      never uploaded or published (see .gitignore).
    2. Copy the TEMPLATE at the bottom of this file, paste it at the END
       of the SESSIONS list (before the closing  ];  ) and fill it in.
    3. Copy sessions/_template.html to sessions/<your-id>.html and put
@@ -20,9 +20,9 @@ window.SITE = {
   student: "Dwiti Pandya",
   updated: "2026-12-13",                 // change this date whenever you add a session
   tagline:
-    "A page for every session of the semester: the key ideas, a glossary, short games to lock them in, and the original slides.",
+    "A page for every session of the semester: the key ideas, a glossary, my notes and short games to lock them in.",
   byline:
-    "A revision hub for ESSEC’s Digital Platforms course, built by Dwiti Pandya. Every session of the semester has its own page, turned from the lecture deck into key ideas, games and the original slides."
+    "A revision hub for ESSEC’s Digital Platforms course, built by Dwiti Pandya. Every session of the semester has its own page, turned into key ideas, my own notes and games."
 };
 
 window.SESSIONS = [
@@ -41,7 +41,6 @@ window.SESSIONS = [
     org: "LaunchLab",
     summary:
       "How to go from an idea to a live website without writing code by hand: design the front end in Claude Design, build it with Claude Code, store it on GitHub and publish it with Vercel.",
-    slides: "slides/2026-10-09-vibe-coding.pdf",
     takeaways: [
       {
         title: "Design the front end first",
@@ -153,7 +152,6 @@ window.SESSIONS = [
     org: "CEO, INSPIRO Consulting · CMO, Yellow Pages Singapore",
     summary:
       "A lite agentic workflow: six specialist roles — from brief writer to creative reviewer — set up as Claude skills inside one project, handing work down a chain, with a human approving at the key step. Demonstrated on a Louis Vuitton “Terra” social launch.",
-    slides: "slides/2026-10-30-ai-marketing-team.pdf",
     takeaways: [
       {
         title: "Planning team",
@@ -255,7 +253,6 @@ window.SESSIONS = [
     org: "ESSEC Business School",
     summary:
       "Why organic reach is the slow game and paid media is the fast track, why brands still need media agencies and human strategists next to AI, and how picking the right Meta campaign objective steers everything that follows. Also the brief for the final group project.",
-    slides: "slides/2026-10-23-media-buying.pdf",
     takeaways: [
       { title: "Organic builds, paid amplifies", text: "Organic content builds relationships and a brand voice. Paid social is renting premium ad space: precise targeting and fast results, but only for as long as you keep funding it." },
       { title: "Paid social is big money", text: "Social ad spend is projected at US$338.75B worldwide in 2026. In Singapore it grew 15.2% to US$588M in 2025, about a fifth of all ad spend." },
@@ -327,7 +324,6 @@ window.SESSIONS = [
     org: "ESSEC Business School",
     summary:
       "Who does what in a media team and how AI is changing each role, why the brief is the most important document in a campaign, and an agency case: M&C Saatchi’s B2B campaign for WWF Singapore’s Together Possible @ Work.",
-    slides: "slides/2026-10-30-media-brief.pdf",
     takeaways: [
       { title: "Four roles, all changing", text: "The strategist owns the objective and the big idea. Buyers and traders set goals and guardrails for Advantage+, Performance Max, Smart+ and LinkedIn Accelerate. Analysts move to incrementality tests and mix models. Managers add AI governance." },
       { title: "The brief comes first", text: "It sets objectives, budget, dates, audience and business KPIs so every team works towards the same goal. If it is unclear, or you spot an opportunity outside it, send the client a reverse brief." },
@@ -392,7 +388,6 @@ window.SESSIONS = [
     org: "LinkedIn",
     summary:
       "How media planners understand an audience before spending a dollar: strategy versus plan, insights versus audience size, the free and AI-powered tools to do it, and the principles behind investment decisions. Guest session from LinkedIn on the shift from SEO to GEO.",
-    slides: "slides/2026-11-13-audience-linkedin.pdf",
     takeaways: [
       { title: "Strategy, then plan", text: "The media strategy is the high-level how, where and when. The media plan is the tactical execution: specific platforms, budget split and timing." },
       { title: "Insight versus size", text: "Insights are qualitative, from research tools like GWI and Nielsen and site analytics like GA4. Audience size is quantitative, from the platforms where you will buy, such as Meta, DV360 and TikTok." },
@@ -469,7 +464,6 @@ window.SESSIONS = [
     org: "Cape.io",
     summary:
       "How to split a media budget so every dollar works: designing plans to learn, measuring what ads actually caused, balancing always-on and pulse campaigns, and planning for the next dollar with marginal ROI. Guest session from Cape.io on what they see across APAC in 2026 and what’s coming in 2027.",
-    slides: "slides/2026-11-20-budget-measurement.pdf",
     takeaways: [
       { title: "Every channel saturates", text: "Past a channel’s saturation point, extra spend buys little new audience and each customer costs more. Look at the marginal cost, not just the average." },
       { title: "The measurement triangle", text: "Marketing mix modelling shows the big picture, incrementality tests show what the ads caused, and attribution guides day-to-day tweaks but leans to the last click. Use all three." },
@@ -549,7 +543,6 @@ window.SESSIONS = [
     org: "ESSEC Business School",
     summary:
       "How generative engine optimisation gets a brand named inside AI answers, then a tour of China’s separate internet: one job per platform across RED, Douyin, WeChat, Weibo, Bilibili and Kuaishou, plus KOLs, KOCs, livestreaming and the rules of the game.",
-    slides: "slides/2026-11-27-geo-china.pdf",
     takeaways: [
       { title: "From searching to asking", text: "People now ask one question and accept the answer. With an AI summary on the page, users click a result 8% of the time instead of 15%. In GEO you are either mentioned or invisible." },
       { title: "The GEO playbook", text: "Say clearly what you are and who it’s for, use your audience’s real language, make the site easy for AI to read, answer questions directly, build trusted mentions off-site, and keep everything consistent and fresh." },
@@ -628,7 +621,6 @@ window.SESSIONS = [
     org: "ESSEC Business School",
     summary:
       "The rest of China’s ecosystem (Weibo, Bilibili, Kuaishou and how foreign brands get in), then the luxury paradox: how brands stay rare, slow and meaningful on platforms that reward fast, frequent and loud. Cases from Louis Vuitton, Chanel and LOEWE.",
-    slides: "slides/2026-12-04-luxury-china.pdf",
     takeaways: [
       { title: "The rest of the ecosystem", text: "Weibo is China’s public square (561M monthly users), Bilibili is Gen Z’s long-form community (average age 26.5), and Kuaishou runs trust-based commerce, with 58% of users in tier-3 and smaller cities." },
       { title: "Luxury’s paradox", text: "Social media made luxury more visible and less mysterious: unboxings, dupes and “is it worth it?” debates. Gucci cut some prices by 30% after 13 quarters of falling sales." },
@@ -706,7 +698,6 @@ window.SESSIONS = [
     speakers: "Speaker Name",
     org: "Role, Company",
     summary: "Two or three sentences on what the session was about.",
-    slides: "slides/2026-11-20-file-name.pdf",
     takeaways: [
       { title: "Idea 1", text: "One or two sentences." },
       { title: "Idea 2", text: "One or two sentences." },

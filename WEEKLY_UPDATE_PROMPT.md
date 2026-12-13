@@ -1,6 +1,6 @@
 # Weekly update prompt for Claude Code
 
-1. Copy the speaker's PDF into the `slides/` folder of this project.
+1. Copy the speaker's PDF into the `slides/` folder of this project. It stays on your computer: `.gitignore` keeps it out of GitHub and the website.
 2. Open Claude Code in this project folder.
 3. Paste the prompt below and change the parts in [brackets].
 
@@ -20,6 +20,7 @@ Please:
    - `title` and `highlight` (a phrase that appears in the title)
    - `summary`: 2–3 sentences
    - `takeaways`: exactly 4, each with a title and 1–2 sentences
+   - no `slides` field: course decks are not published
    - `games`: one `quiz` (5–6 questions with `why` explanations), one `match` (5–6 pairs),
      and one `sort` or `order` game — only use facts that are in the slides
 3. Copy `sessions/_template.html` to `sessions/<id>.html` with the new id and title (or run `python3 tools/make_pages.py`), and set `SITE.updated` to today. Don't change any other file.
